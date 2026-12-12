@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>asha. — interactive brand worlds</title>
+<style>
+  /* Pointing to your existing /fonts directory */
+  @font-face { font-family:'PPMondwest'; src:url('fonts/PPMondwest-Regular.otf'); font-weight:400; }
+  @font-face { font-family:'PPNeueBit'; src:url('fonts/PPNeueBit-Bold.otf'); font-weight:700; }
+
+  :root{
+    --ink:#161616;
+    --grey:#8a8a8a;
+    --line:#161616;
+    --pink:#ee1e79;
+    --placeholder:#d9d9d9;
+    --surface:#f5f5f5;
+    --bg:#ffffff;
+    font-size:16px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{
+    scroll-behavior:smooth;
+  }
+
+  html, body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'PPMondwest', Georgia, 'Times New Roman', serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--pink); outline-offset:2px; }
+
+  /* ---- Header ---- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px clamp(20px, 5vw, 64px);
+    padding-top:calc(20px + env(safe-area-inset-top, 0px));
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+  }
+  .logo{
+    font-family:'PPMondwest', Georgia, serif;
+    font-weight:700;
+    font-size:1.25rem;
+    color:var(--ink);
+    transition:color .25s ease;
+  }
+  .logo:hover{ color:var(--pink); }
+  nav{
+    display:flex;
+    gap:28px;
+    font-size:1.05rem;
+  }
+  .navlink{
+    color:var(--ink);
+    transition:color .25s ease;
+  }
+  .navlink:hover{ color:var(--pink); }
+
+  /* ---- Layout Container ---- */
+  main{
+    max-width:1160px;
+    margin:0 auto;
+    padding:0 clamp(20px, 5vw, 64px) 120px;
+  }
+
+  section{
+    padding-top:clamp(56px, 8vw, 96px);
+  }
+
+  h1, h2{
+    font-weight:400;
+    margin:0;
+    line-height:1.24;
+  }
+
+  /* ---- 1. Hero ---- */
+  .hero{
+    padding-top:clamp(44px, 6vw, 72px);
+  }
+  .hero h1{
+    font-size:clamp(1.75rem, 3.4vw, 2.75rem);
+    max-width:28ch;
+    margin-bottom:clamp(28px, 4vw, 44px);
+  }
+  .hero h1 .accent{
+    color:var(--pink);
+  }
+
+  .video-frame{
+    width:100%;
+    max-width:740px;
+    aspect-ratio:16/9.5;
+    margin:0 auto;
+    background:var(--placeholder);
+    border:1px solid var(--line);
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    overflow:hidden;
+    transition:border-color .25s ease;
+  }
+  .video-frame:hover{
+    border-color:var(--pink);
+  }
+  .play-btn{
+    width:0;
+    height:0;
+    border-top:22px solid transparent;
+    border-bottom:22px solid transparent;
+    border-left:36px solid var(--ink);
+    margin-left:6px;
+    transition:border-left-color .25s ease, transform .25s ease;
+  }
+  .video-frame:hover .play-btn{
+    border-left-color:var(--pink);
+    transform:scale(1.06);
+  }
+  .video-caption{
+    position:absolute;
+    bottom:14px;
+    left:16px;
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:.9rem;
+    color:var(--ink);
+    background:var(--bg);
+    padding:4px 10px;
+    border:1px solid var(--line);
+  }
+
+  /* ---- 2. Explore Worlds (Tabbed Folder Container) ---- */
+  .section-title{
+    font-size:clamp(1.6rem, 3vw, 2.35rem);
+    margin-bottom:28px;
+  }
+
+  .tabs-bar{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    position:relative;
+    z-index:2;
+  }
+
+  .tab-btn{
+    appearance:none;
+    border:1px solid var(--line);
+    border-bottom:none;
+    padding:10px 26px;
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:1.1rem;
+    letter-spacing:.02em;
+    cursor:pointer;
+    background:var(--ink);
+    color:var(--bg);
+    transition:background .25s ease, color .25s ease;
+  }
+  .tab-btn:hover{
+    color:var(--pink);
+  }
+  .tab-btn.active{
+    background:var(--bg);
+    color:var(--pink);
+    position:relative;
+  }
+  .tab-btn.active::after{
+    content:'';
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:-2px;
+    height:3px;
+    background:var(--bg);
+  }
+
+  .folder-body{
+    border:1px solid var(--line);
+    background:var(--bg);
+    padding:clamp(24px, 4vw, 44px);
+    position:relative;
+    z-index:1;
+  }
+
+  .tab-panel{
+    display:none;
+  }
+  .tab-panel.active{
+    display:block;
+  }
+
+  /* Tab 1: Voight City Split Grid + Synced Video Carousel */
+  .voight-grid{
+    display:grid;
+    grid-template-columns:minmax(240px, 0.85fr) 1.45fr;
+    gap:clamp(24px, 4vw, 48px);
+    align-items:stretch;
+  }
+
+  .voight-copy{
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:24px;
+  }
+  .slide-kicker{
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:.95rem;
+    color:var(--pink);
+    margin-bottom:12px;
+    display:block;
+  }
+  .voight-copy p{
+    font-size:.92rem;
+    line-height:1.58;
+    color:var(--ink);
+    margin:0 0 18px;
+    transition:opacity .25s ease;
+  }
+  .voight-copy p:last-child{
+    margin-bottom:0;
+  }
+
+  .case-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    align-self:flex-start;
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:1rem;
+    color:var(--ink);
+    padding-bottom:3px;
+    border-bottom:1px solid var(--line);
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .case-link .arrow{
+    transition:transform .2s ease;
+  }
+  .case-link:hover{
+    color:var(--pink);
+    border-color:var(--pink);
+  }
+  .case-link:hover .arrow{
+    transform:translateX(4px);
+  }
+
+  .voight-media{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* Matches the main hero .video-frame preview style */
+  .main-stage{
+    width:100%;
+    aspect-ratio:16/10.5;
+    background:var(--placeholder);
+    border:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+    transition:border-color .25s ease;
+  }
+  .main-stage:hover{
+    border-color:var(--pink);
+  }
+  .main-stage:hover .play-btn{
+    border-left-color:var(--pink);
+    transform:scale(1.06);
+  }
+  .stage-video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    z-index:1;
+  }
+  .main-stage.no-video .stage-video{
+    display:none;
+  }
+  .stage-badge{
+    position:absolute;
+    bottom:14px;
+    left:16px;
+    z-index:2;
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:.9rem;
+    color:var(--ink);
+    background:var(--bg);
+    border:1px solid var(--line);
+    padding:4px 10px;
+    pointer-events:none;
+  }
+
+  /* Carousel Controls */
+  .carousel-controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    margin-top:20px;
+  }
+  .arrow-btn{
+    appearance:none;
+    background:none;
+    border:none;
+    padding:6px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .arrow-left{
+    width:0; height:0;
+    border-top:12px solid transparent;
+    border-bottom:12px solid transparent;
+    border-right:18px solid var(--grey);
+    transition:border-right-color .2s ease;
+  }
+  .arrow-btn:hover .arrow-left{ border-right-color:var(--pink); }
+
+  .arrow-right{
+    width:0; height:0;
+    border-top:12px solid transparent;
+    border-bottom:12px solid transparent;
+    border-left:18px solid var(--grey);
+    transition:border-left-color .2s ease;
+  }
+  .arrow-btn:hover .arrow-right{ border-left-color:var(--pink); }
+
+  .thumb-strip{
+    display:flex;
+    gap:6px;
+    border:1px solid var(--line);
+    padding:4px;
+    background:var(--bg);
+  }
+  .strip-item{
+    width:46px;
+    height:34px;
+    background:var(--placeholder);
+    border:1px solid transparent;
+    cursor:pointer;
+    padding:0;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .strip-item::after{
+    content:'';
+    width:0;
+    height:0;
+    border-top:5px solid transparent;
+    border-bottom:5px solid transparent;
+    border-left:8px solid var(--ink);
+    margin-left:2px;
+    transition:border-left-color .2s ease;
+  }
+  .strip-item:not(.no-video)::after{
+    display:none;
+  }
+  .strip-item video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    pointer-events:none;
+  }
+  .strip-item.no-video video{
+    display:none;
+  }
+  .strip-item:hover{
+    border-color:var(--pink);
+  }
+  .strip-item.active{
+    background:var(--ink);
+    border-color:var(--pink);
+  }
+  .strip-item.active::after{
+    border-left-color:var(--pink);
+  }
+
+  /* Tab 2: Timeline Jumping (4-Stage Interactive Brand World Process) */
+  .timeline-intro{
+    max-width:64ch;
+    font-size:.98rem;
+    line-height:1.58;
+    margin:0 0 28px;
+  }
+  .timeline-intro span{
+    color:var(--pink);
+  }
+
+  .process-nav{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    border:1px solid var(--line);
+    margin-bottom:28px;
+  }
+  .step-node{
+    appearance:none;
+    background:var(--bg);
+    border:none;
+    border-right:1px solid var(--line);
+    padding:16px 18px;
+    text-align:left;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .step-node:last-child{
+    border-right:none;
+  }
+  .step-node .step-num{
+    display:block;
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:.9rem;
+    color:var(--grey);
+    margin-bottom:4px;
+  }
+  .step-node .step-name{
+    display:block;
+    font-family:'PPMondwest', Georgia, serif;
+    font-size:1.05rem;
+    color:var(--ink);
+  }
+  .step-node:hover .step-name{
+    color:var(--pink);
+  }
+  .step-node.active{
+    background:var(--ink);
+  }
+  .step-node.active .step-num{
+    color:var(--pink);
+  }
+  .step-node.active .step-name{
+    color:var(--bg);
+  }
+
+  .process-detail{
+    display:grid;
+    grid-template-columns:1fr 1.15fr;
+    gap:clamp(24px, 4vw, 44px);
+    align-items:stretch;
+  }
+  .process-text h3{
+    font-weight:400;
+    font-size:1.55rem;
+    margin:0 0 14px;
+  }
+  .process-text p{
+    font-size:.94rem;
+    line-height:1.6;
+    margin:0 0 18px;
+    color:var(--ink);
+  }
+  .deliverable-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .tag{
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:.9rem;
+    padding:5px 12px;
+    border:1px solid var(--line);
+    background:var(--surface);
+  }
+
+  .process-visual{
+    border:1px solid var(--line);
+    background:var(--surface);
+    padding:24px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    min-height:240px;
+  }
+  .diagram-header{
+    display:flex;
+    justify-content:space-between;
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:.9rem;
+    color:var(--grey);
+    border-bottom:1px solid var(--line);
+    padding-bottom:10px;
+    margin-bottom:18px;
+  }
+  .diagram-nodes{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .d-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--bg);
+    border:1px solid var(--line);
+    padding:10px 14px;
+    font-size:.88rem;
+  }
+  .d-row strong{
+    font-family:'PPNeueBit', Georgia, serif;
+    font-size:.95rem;
+    color:var(--pink);
+  }
+
+  /* ---- 3. Questions? (Compact Dropdown Accordion) ---- */
+  .faq-list{
+    margin-top:20px;
+    border-top:1px solid var(--line);
+  }
+  .faq-item{
+    border-bottom:1px solid var(--line);
+  }
+  .faq-item summary{
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    padding:20px 4px;
+    font-size:1.15rem;
+    line-height:1.35;
+    color:var(--ink);
+    cursor:pointer;
+    user-select:none;
+    transition:color .2s ease;
+  }
+  .faq-item summary::-webkit-details-marker{
+    display:none;
+  }
+  .faq-item summary:hover{
+    color:var(--pink);
+  }
+  .faq-item[open] summary{
+    color:var(--pink);
+  }
+  .faq-icon{
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:1.35rem;
+    line-height:1;
+    color:var(--ink);
+    flex-shrink:0;
+    transition:transform .25s ease, color .2s ease;
+  }
+  .faq-item summary:hover .faq-icon{
+    color:var(--pink);
+  }
+  .faq-item[open] .faq-icon{
+    color:var(--pink);
+    transform:rotate(45deg);
+  }
+  .faq-answer{
+    padding:0 4px 24px;
+    max-width:64ch;
+    font-size:.95rem;
+    line-height:1.62;
+    color:var(--ink);
+  }
+
+  /* ---- 4. Let's Connect ---- */
+  .connect-form{
+    margin-top:28px;
+  }
+  .form-row-3{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:clamp(16px, 3vw, 32px);
+    margin-bottom:26px;
+  }
+  .field label{
+    display:block;
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:1rem;
+    margin-bottom:8px;
+    color:var(--ink);
+  }
+  .field input,
+  .field textarea{
+    width:100%;
+    border:1px solid transparent;
+    background:var(--placeholder);
+    padding:14px 16px;
+    font-family:'PPMondwest', Georgia, serif;
+    font-size:.92rem;
+    color:var(--ink);
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .field input:focus,
+  .field textarea:focus{
+    outline:none;
+    border-color:var(--pink);
+    background:var(--surface);
+  }
+  .field textarea{
+    min-height:92px;
+    resize:vertical;
+  }
+  .form-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:18px;
+    margin-top:24px;
+  }
+  .form-status{
+    font-family:'PPNeueBit', Georgia, serif;
+    font-size:.95rem;
+    color:var(--pink);
+  }
+  .submit-btn{
+    appearance:none;
+    border:1px solid var(--line);
+    background:var(--placeholder);
+    color:var(--ink);
+    font-family:'PPNeueBit', Georgia, serif;
+    font-weight:700;
+    font-size:1rem;
+    padding:12px 32px;
+    cursor:pointer;
+    transition:background .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .submit-btn:hover{
+    background:var(--ink);
+    color:var(--bg);
+    border-color:var(--ink);
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 820px){
+    .voight-grid,
+    .process-detail{
+      grid-template-columns:1fr;
+    }
+    .process-nav{
+      grid-template-columns:repeat(2, 1fr);
+    }
+    .step-node:nth-child(2){
+      border-right:none;
+    }
+    .step-node:nth-child(1),
+    .step-node:nth-child(2){
+      border-bottom:1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 640px){
+    .form-row-3{
+      grid-template-columns:1fr;
+    }
+    .tab-btn{
+      padding:9px 16px;
+      font-size:1rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top">asha.</a>
+  <nav>
+    <a class="navlink" href="#worlds">worlds.</a>
+    <a class="navlink" href="#questions">questions.</a>
+    <a class="navlink" href="#connect">connect.</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 1. HERO -->
+  <section class="hero">
+    <h1>hi, i'm asha.<br>i help founders bring <span class="accent">fun</span> into their business... again.</h1>
+
+    <div class="video-frame" id="reel-trigger" role="button" tabindex="0" aria-label="Play interactive brand world overview">
+      <div class="play-btn"></div>
+      <span class="video-caption" id="video-status">watch how an interactive brand world works (0:45)</span>
+    </div>
+  </section>
+
+  <!-- 2. EXPLORE WORLDS -->
+  <section id="worlds">
+    <h2 class="section-title">explore worlds.</h2>
+
+    <div class="tabs-bar" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="voight">voight city</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="timeline">timeline jumping</button>
+    </div>
+
+    <div class="folder-body">
+      <!-- TAB 1: VOIGHT CITY -->
+      <div class="tab-panel active" id="panel-voight" role="tabpanel">
+        <div class="voight-grid">
+          <div class="voight-copy" id="voight-copy">
+            <div>
+              <span class="slide-kicker" id="vc-kicker">01 / the world hook</span>
+              <p id="vc-p1">Voight City is a playable browser world built to turn passive store visitors into repeat regulars—without running another flash sale or promo countdown.</p>
+              <p id="vc-p2">Instead of landing on a static product grid, customers step into a living district where exploring rooms, unlocking lore, and completing small daily rituals tie directly back to real-world drops.</p>
+            </div>
+
+            <a class="case-link" href="voight-city.html">
+              <span>view full case study</span>
+              <span class="arrow">→</span>
+            </a>
+          </div>
+
+          <div class="voight-media">
+            <div class="main-stage" id="vc-stage">
+              <video class="stage-video" id="vc-video" src="videos/voight-01.mp4" autoplay muted loop playsinline></video>
+              <div class="play-btn" aria-hidden="true"></div>
+              <span class="stage-badge" id="vc-badge">01 — voight city plaza</span>
+            </div>
+
+            <div class="carousel-controls">
+              <button class="arrow-btn" id="vc-prev" aria-label="Previous video">
+                <span class="arrow-left"></span>
+              </button>
+
+              <div class="thumb-strip" id="vc-thumbs" role="group" aria-label="Select video">
+                <button class="strip-item active" data-index="0" aria-label="Video 1">
+                  <video src="videos/voight-01.mp4" muted loop playsinline preload="metadata"></video>
+                </button>
+                <button class="strip-item" data-index="1" aria-label="Video 2">
+                  <video src="videos/voight-02.mp4" muted loop playsinline preload="metadata"></video>
+                </button>
+                <button class="strip-item" data-index="2" aria-label="Video 3">
+                  <video src="videos/voight-03.mp4" muted loop playsinline preload="metadata"></video>
+                </button>
+                <button class="strip-item" data-index="3" aria-label="Video 4">
+                  <video src="videos/voight-04.mp4" muted loop playsinline preload="metadata"></video>
+                </button>
+              </div>
+
+              <button class="arrow-btn" id="vc-next" aria-label="Next video">
+                <span class="arrow-right"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TIMELINE JUMPING (HOW I THINK & INTEGRATE) -->
+      <div class="tab-panel" id="panel-timeline" role="tabpanel">
+        <p class="timeline-intro">
+          A custom game only grows revenue if it’s woven into how your brand already talks, launches, and sells. Here is how I map and build an <span>interactive brand world</span> from research to live player data:
+        </p>
+
+        <div class="process-nav" role="tablist" aria-label="Process stages">
+          <button class="step-node active" data-step="0">
+            <span class="step-num">stage 01</span>
+            <span class="step-name">brand research</span>
+          </button>
+          <button class="step-node" data-step="1">
+            <span class="step-num">stage 02</span>
+            <span class="step-name">the experience</span>
+          </button>
+          <button class="step-node" data-step="2">
+            <span class="step-num">stage 03</span>
+            <span class="step-name">world integration</span>
+          </button>
+          <button class="step-node" data-step="3">
+            <span class="step-num">stage 04</span>
+            <span class="step-name">observe & record</span>
+          </button>
+        </div>
+
+        <div class="process-detail" id="process-detail">
+          <div class="process-text">
+            <h3 id="proc-title">01. brand research & behavior mapping</h3>
+            <p id="proc-desc">Before designing a single screen, I audit where existing customers currently drop off, what makes your core buyers care, and which visual lore already lives inside your brand. We pinpoint the exact customer action—returning weekly, referring a friend, or unlocking a repeat order—that the game needs to reward.</p>
+            <div class="deliverable-tags" id="proc-tags">
+              <span class="tag">customer loop audit</span>
+              <span class="tag">brand lore extraction</span>
+              <span class="tag">retention target map</span>
+            </div>
+          </div>
+
+          <div class="process-visual">
+            <div class="diagram-header">
+              <span id="diag-left">SYSTEM INPUTS</span>
+              <span id="diag-right">OUTPUT ARTIFACT</span>
+            </div>
+            <div class="diagram-nodes" id="diag-nodes">
+              <div class="d-row"><span>existing customer list & repeat rate</span><strong>baseline telemetry</strong></div>
+              <div class="d-row"><span>brand aesthetics, 3D & illustration cues</span><strong>world bible</strong></div>
+              <div class="d-row"><span>friction points in current launch cycle</span><strong>core play loop</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUESTIONS? (COLLAPSIBLE ACCORDION) -->
+  <section id="questions">
+    <h2 class="section-title">questions?</h2>
+
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>
+          <span>how is an interactive brand world different from just adding a mini-game to my site?</span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </summary>
+        <div class="faq-answer">
+          A standalone mini-game gets played once and forgotten. An interactive brand world connects the play loop directly to your ecosystem—your copy, social storytelling, seasonal drops, and customer rewards—so coming back to play naturally leads to buying and sharing without discount codes.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span>who is this actually built for?</span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </summary>
+        <div class="faq-answer">
+          Solo creative founders, product makers, and studios already making around $20k–$50k/month who have an existing customer base, feel burned out by the constant launch-and-promo treadmill, and want a distinct way to deepen repeat engagement without breaking what already works.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span>will this add more content and maintenance onto my plate?</span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </summary>
+        <div class="faq-answer">
+          No. Alongside building the game and visual direction, I structure the rollout assets (social snippets, ad media hooks, and launch copy) so it plugs right into your workflow. After launch, I can stay on for maintenance, seasonal level drops, and player data tuning.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 4. LET'S CONNECT -->
+  <section id="connect">
+    <h2 class="section-title">let's connect</h2>
+
+    <form class="connect-form" id="connect-form">
+      <div class="form-row-3">
+        <div class="field">
+          <label for="f-name">name</label>
+          <input type="text" id="f-name" name="name" required>
+        </div>
+        <div class="field">
+          <label for="f-biz">business name</label>
+          <input type="text" id="f-biz" name="business" required>
+        </div>
+        <div class="field">
+          <label for="f-contact">best way to contact?</label>
+          <input type="text" id="f-contact" name="contact" placeholder="email, ig, or x" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-interest">i'm interested in...</label>
+        <textarea id="f-interest" name="interest" placeholder="tell me a little about your brand, your customers, and what you're tired of doing..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <span class="form-status" id="form-status" aria-live="polite"></span>
+        <button type="submit" class="submit-btn">submit</button>
+      </div>
+    </form>
+  </section>
+
+</main>
+
+<script>
+  // ---- Top Folder Tabs (Voight City vs. Timeline Jumping) ----
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabBtns.forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active);
+      });
+      tabPanels.forEach(panel => {
+        panel.classList.toggle('active', panel.id === `panel-${target}`);
+      });
+    });
+  });
+
+  // ---- Voight City Synced Video Carousel (Left Copy + Right Video Stage) ----
+  const voightSlides = [
+    {
+      kicker: '01 / the world hook',
+      p1: 'Voight City is a playable browser world built to turn passive store visitors into repeat regulars—without running another flash sale or promo countdown.',
+      p2: 'Instead of landing on a static product grid, customers step into a living district where exploring rooms, unlocking lore, and completing small daily rituals tie directly back to real-world drops.',
+      video: 'videos/voight-01.mp4',
+      badge: '01 — voight city plaza'
+    },
+    {
+      kicker: '02 / behavior & reward loop',
+      p1: 'Every in-game action is mapped to a customer behavior that matters: returning across consecutive days, uncovering hidden codes, or inviting a friend into the district.',
+      p2: 'Players earn status, early access keys, and collector perks through curiosity and play rather than margin-cutting discounts.',
+      video: 'videos/voight-02.mp4',
+      badge: '02 — reward & key loop'
+    },
+    {
+      kicker: '03 / visual & 3d direction',
+      p1: 'Custom 3D scenes, tactile UI, and sound cues make the experience feel unmistakably native to the founder’s universe rather than a bolted-on marketing widget.',
+      p2: 'Built lightweight for desktop and mobile browsers so anyone clicking from an email or social bio can play within seconds.',
+      video: 'videos/voight-03.mp4',
+      badge: '03 — tactile world design'
+    },
+    {
+      kicker: '04 / seasonal live drops',
+      p1: 'When a new product or collection launches, Voight City expands with a new room, limited quest, or storyline beat—turning a routine launch into an event customers anticipate.',
+      p2: 'The founder gets a repeatable engine for community momentum while having fun building their brand again.',
+      video: 'videos/voight-04.mp4',
+      badge: '04 — seasonal expansion'
+    }
+  ];
+
+  let vcIndex = 0;
+  const vcKicker = document.getElementById('vc-kicker');
+  const vcP1 = document.getElementById('vc-p1');
+  const vcP2 = document.getElementById('vc-p2');
+  const vcStage = document.getElementById('vc-stage');
+  const vcVideo = document.getElementById('vc-video');
+  const vcBadge = document.getElementById('vc-badge');
+  const vcThumbs = document.querySelectorAll('#vc-thumbs .strip-item');
+
+  // Graceful fallback to grey preview box + play triangle until real videos are added
+  vcVideo.addEventListener('error', () => vcStage.classList.add('no-video'));
+  vcVideo.addEventListener('loadeddata', () => vcStage.classList.remove('no-video'));
+
+  vcThumbs.forEach(thumb => {
+    const thumbVid = thumb.querySelector('video');
+    if (thumbVid) {
+      thumbVid.addEventListener('error', () => thumb.classList.add('no-video'));
+      thumbVid.addEventListener('loadeddata', () => thumb.classList.remove('no-video'));
+    }
+  });
+
+  function renderVoightSlide(idx) {
+    vcIndex = (idx + voightSlides.length) % voightSlides.length;
+    const s = voightSlides[vcIndex];
+
+    vcKicker.textContent = s.kicker;
+    vcP1.textContent = s.p1;
+    vcP2.textContent = s.p2;
+    vcBadge.textContent = s.badge;
+
+    vcStage.classList.remove('no-video');
+    vcVideo.src = s.video;
+    vcVideo.load();
+    vcVideo.play().catch(() => {});
+
+    vcThumbs.forEach((t, i) => t.classList.toggle('active', i === vcIndex));
+  }
+
+  document.getElementById('vc-prev').addEventListener('click', () => renderVoightSlide(vcIndex - 1));
+  document.getElementById('vc-next').addEventListener('click', () => renderVoightSlide(vcIndex + 1));
+  vcThumbs.forEach(thumb => {
+    thumb.addEventListener('click', () => renderVoightSlide(Number(thumb.dataset.index)));
+  });
+
+  // ---- Timeline Jumping (4-Stage Process Switcher) ----
+  const processSteps = [
+    {
+      title: '01. brand research & behavior mapping',
+      desc: 'Before designing a single screen, I audit where existing customers currently drop off, what makes your core buyers care, and which visual lore already lives inside your brand. We pinpoint the exact customer action—returning weekly, referring a friend, or unlocking a repeat order—that the game needs to reward.',
+      tags: ['customer loop audit', 'brand lore extraction', 'retention target map'],
+      diagLeft: 'RESEARCH INPUTS',
+      diagRight: 'FOUNDATION OUTPUT',
+      rows: [
+        ['existing customer list & repeat rate', 'baseline telemetry'],
+        ['brand aesthetics, 3D & illustration cues', 'world bible'],
+        ['friction points in current launch cycle', 'core play loop']
+      ]
+    },
+    {
+      title: '02. the playable experience',
+      desc: 'I design and code the interactive world itself—combining 3D/2D visual direction, tactile mechanics, and reward loops that feel effortless to pick up. Every interaction is engineered to feel playful first while quietly reinforcing brand memory and return visits.',
+      tags: ['custom game design', 'web & mobile build', 'reward architecture'],
+      diagLeft: 'EXPERIENCE LAYER',
+      diagRight: 'PLAYER FEEL',
+      rows: [
+        ['custom 3D / illustrated environments', 'instant immersion'],
+        ['zero-friction browser play (no app install)', 'high completion'],
+        ['unlockable lore, perks & secret drops', 'repeat curiosity']
+      ]
+    },
+    {
+      title: '03. full brand-world integration',
+      desc: 'A game shouldn’t live on an isolated link. I design the surrounding integration system—launch copy, email hooks, social teasers, and ad media framing—so your existing audience discovers the world naturally and understands how playing connects to your brand.',
+      tags: ['launch & email copy', 'social media hooks', 'ad media creative'],
+      diagLeft: 'TOUCHPOINT',
+      diagRight: 'INTEGRATION ASSET',
+      rows: [
+        ['storefront & post-purchase flow', 'in-world entry portal'],
+        ['social & short-form video', 'playable teaser clips'],
+        ['paid & organic campaigns', 'curiosity-led ad angles']
+      ]
+    },
+    {
+      title: '04. observe, record & tune',
+      desc: 'Once live, we track real player behavior—how long people stay, where they return, what they share, and which in-game moments lead to repeat purchases. Those insights guide seasonal updates and new level drops timed to your future releases.',
+      tags: ['player analytics', 'conversion tracking', 'seasonal drops'],
+      diagLeft: 'SIGNAL OBSERVED',
+      diagRight: 'ITERATION ACTION',
+      rows: [
+        ['return session frequency & drop-off points', 'pacing & reward tuning'],
+        ['referral shares & unlocked perks', 'community loop scaling'],
+        ['repeat order lift vs. promo baseline', 'next seasonal expansion']
+      ]
+    }
+  ];
+
+  const stepNodes = document.querySelectorAll('.step-node');
+  const procTitle = document.getElementById('proc-title');
+  const procDesc = document.getElementById('proc-desc');
+  const procTags = document.getElementById('proc-tags');
+  const diagLeft = document.getElementById('diag-left');
+  const diagRight = document.getElementById('diag-right');
+  const diagNodes = document.getElementById('diag-nodes');
+
+  stepNodes.forEach(node => {
+    node.addEventListener('click', () => {
+      const idx = Number(node.dataset.step);
+      const data = processSteps[idx];
+
+      stepNodes.forEach(n => n.classList.toggle('active', n === node));
+      procTitle.textContent = data.title;
+      procDesc.textContent = data.desc;
+      diagLeft.textContent = data.diagLeft;
+      diagRight.textContent = data.diagRight;
+
+      procTags.innerHTML = data.tags
+        .map(t => `<span class="tag">${t}</span>`)
+        .join('');
+
+      diagNodes.innerHTML = data.rows
+        .map(([left, right]) => `<div class="d-row"><span>${left}</span><strong>${right}</strong></div>`)
+        .join('');
+    });
+  });
+
+  // ---- Hero Video Placeholder Interaction ----
+  const reelTrigger = document.getElementById('reel-trigger');
+  const videoStatus = document.getElementById('video-status');
+  reelTrigger.addEventListener('click', () => {
+    videoStatus.textContent = 'replace .video-frame with your <video> or embed URL';
+  });
+
+  // ---- Connect Form Feedback ----
+  const connectForm = document.getElementById('connect-form');
+  const formStatus = document.getElementById('form-status');
+  connectForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formStatus.textContent = 'received — i’ll reach out soon.';
+    connectForm.reset();
+  });
+</script>
+
+</body>
+</html>

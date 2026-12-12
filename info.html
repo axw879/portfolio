@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>asha. — info</title>
+<style>
+  @font-face { font-family:'PPMondwest'; src:url('fonts/PPMondwest-Regular.otf'); font-weight:400; }
+  @font-face { font-family:'PPNeueBit'; src:url('fonts/PPNeueBit-Bold.otf'); font-weight:700; }
+
+  :root{
+    --ink:#161616; --grey:#8a8a8a; --line:#161616;
+    --pink:#ee1e79; --placeholder:#d9d9d9; --bg:#ffffff;
+    font-size:16px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family:'PPMondwest', Georgia, 'Times New Roman', serif;
+    -webkit-font-smoothing:antialiased; height:100%; overflow:hidden;
+  }
+  a{ color:inherit; text-decoration:none; }
+  :focus-visible{ outline:2px solid var(--pink); outline-offset:2px; }
+
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px clamp(20px,4vw,48px);
+    padding-top: calc(22px + env(safe-area-inset-top,0px));
+    border-bottom:1px solid var(--line); background:var(--bg);
+  }
+  .logo{ font-family:'PPMondwest', Georgia, serif; font-weight:700; font-size:1.25rem; }
+  nav{ display:flex; gap:28px; font-size:1.1rem; }
+  .navlink{ color:var(--ink); transition:color .3s ease; }
+  .navlink.active{ color:var(--pink); }
+
+  .layout{
+    display:grid; grid-template-columns:1fr 1fr;
+    height:100vh; padding-top:68px;
+  }
+  .col-left{
+    padding: clamp(20px,3vw,40px) clamp(32px,6vw,90px);
+    display:flex; align-items:flex-start;
+  }
+  .col-left h1{
+    font-weight:400; margin:0 0 .5em;
+    font-size:clamp(2rem,4.4vw,3.4rem); line-height:1.28;
+  }
+  .col-left p{
+    font-family:'PPMondwest', Georgia, 'Times New Roman', serif;
+    font-size:1rem; line-height:1.5; color:var(--ink);
+    text-align:justify; margin:0; max-width:26ch;
+  }
+  .col-right{
+    border-left:1px solid var(--line);
+    padding:clamp(20px,3vw,40px);
+    overflow-y:auto; scrollbar-width:thin;
+  }
+  .info-hero-img{ width:100%; aspect-ratio:16/11; background:var(--placeholder); margin-bottom:14px; }
+  .info-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .info-grid .sq{ aspect-ratio:1/1; background:var(--placeholder); }
+
+  @media (max-width:720px){
+    .layout{ grid-template-columns:1fr; height:auto; overflow-y:auto; }
+    html,body{ overflow:auto; }
+    .col-left{ border-bottom:1px solid var(--line); }
+    .col-right{ border-left:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">asha.</a>
+  <nav>
+    <a class="navlink active" href="info.html">info.</a>
+    <a class="navlink" href="contact.html">contact.</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <div class="col-left">
+    <div>
+      <h1>asha wills.</h1>
+      <p>middle child, oldest daughter. traumatized by the maze game at age 7. lover of simulation games. creator of worlds.</p>
+    </div>
+  </div>
+  <div class="col-right">
+    <div class="info-hero-img"></div>
+    <div class="info-grid">
+      <div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
